@@ -72,6 +72,25 @@ class GildedRoseTest(unittest.TestCase):
         GildedRose(items).update_quality()
         assert items[0].quality == 0
 
+    def test_conjured_item_degrades_twice_as_fast_before_sell_date(self):
+        items = [Item("Conjured Mana Cake", sell_in=5, quality=20)]
+        gr = GildedRose(items)
+        gr.update_quality()
+        assert items[0].quality == 18 # degrada 2 por día (el doble que normal)
+
+    def test_conjured_item_degrades_four_times_after_sell_date(self):
+        items = [Item("Conjured Mana Cake", sell_in=0, quality=20)]
+        gr = GildedRose(items)
+        gr.update_quality()
+        assert items[0].quality == 16 # degrada 4 por día tras sell date
+
+
+    def test_conjured_quality_never_below_zero(self):
+        items = [Item("Conjured Mana Cake", sell_in=5, quality=1)]
+        gr = GildedRose(items)
+        gr.update_quality()
+        assert items[0].quality == 0
+
     # def test_calidad_maxima_inicial_debe_ser_cincuenta(self):
     #     items = [Item("Vino Barato", sell_in=10, quality=60)]
     #     GildedRose(items).update_quality()

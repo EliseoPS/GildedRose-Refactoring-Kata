@@ -23,6 +23,12 @@ class AgedBrieUpdater(ItemUpdater):
         improvement = 2 if self.item.sell_in < 0 else 1
         self.item.quality = min(50, self.item.quality + improvement)
 
+class ConjuredItemUpdater(ItemUpdater):
+    def update(self):
+        self.item.sell_in -= 1
+        degradation = 4 if self.item.sell_in < 0 else 2
+        self.item.quality = max(0, self.item.quality - degradation)
+
 class SulfurasUpdater(ItemUpdater):
     def update(self):
         # Sulfuras es inmutable, no hace nada
@@ -53,6 +59,8 @@ class UpdaterFactory:
         # Si el nombre no está en el registro, devolvemos el updater para ítems normales
         updater_class = cls._registry.get(item.name, NormalItemUpdater)
         return updater_class(item)
+
+UpdaterFactory._registry["Conjured Mana Cake"] = ConjuredItemUpdater
 
 class GildedRose(object):
     def __init__(self, items):
