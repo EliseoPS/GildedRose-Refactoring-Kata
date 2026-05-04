@@ -2,6 +2,23 @@
 AGED_BRIE = "Aged Brie"
 BACKSTAGE_PASSES = "Backstage passes to a TAFKAL80ETC concert"
 SULFURAS = "Sulfuras, Hand of Ragnaros"
+
+class ItemUpdater:
+    def update(self, item):
+        self._update_quality(item)
+        self._update_sell_in(item)
+
+    def _update_sell_in(self, item):
+        item.sell_in -= 1
+
+    def _update_quality(self, item):
+        # Comportamiento por defecto (ítem normal)
+        if item.quality > 0:
+            item.quality -= 1
+        
+        if item.sell_in < 0 and item.quality > 0:
+            item.quality -= 1
+
 class GildedRose(object):
 
     def __init__(self, items):
@@ -9,16 +26,11 @@ class GildedRose(object):
         
 
     def update_quality(self):
+        updater = ItemUpdater()
         for item in self.items:
             if item.name == SULFURAS:
                 continue 
-
-            if item.name == AGED_BRIE:
-                self._update_aged_brie(item)
-            elif item.name == BACKSTAGE_PASSES:
-                self._update_backstage_pass(item)
-            else:
-                self._update_normal_item(item)
+            updater.update(item)
 
     def _update_normal_item(self, item):
         item.sell_in -= 1
